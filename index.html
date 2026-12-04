@@ -8,6 +8,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="soldiers.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="attendance.css">
   
 </head>
 <body>
@@ -16,84 +19,186 @@
   <div>HỌC TẬP NGHIÊM TÚC · KIỂM TRA TRUNG THỰC · TIẾN BỘ MỖI NGÀY</div>
 </header>
 
+
+
+
+
 <main>
+  <!-- ĐĂNG NHẬP -->
   <section class="card" id="loginPanel">
     <h2>Đăng nhập</h2>
     <p>Sử dụng tài khoản Supabase Auth đã được cấp.</p>
+
     <form id="loginForm">
-      <input id="email" type="email" placeholder="Địa chỉ email"
-        autocomplete="username" required>
-      <input id="password" type="password" placeholder="Mật khẩu"
-        autocomplete="current-password" required>
+      <input
+        id="email"
+        type="email"
+        placeholder="Địa chỉ email"
+        autocomplete="username"
+        required
+      >
+
+      <input
+        id="password"
+        type="password"
+        placeholder="Mật khẩu"
+        autocomplete="current-password"
+        required
+      >
+
       <button type="submit">Đăng nhập</button>
     </form>
   </section>
 
+  <!-- TRANG CHỦ -->
   <section class="dashboard hidden" id="homePanel">
     <div class="dashboard-top">
       <div>
         <p class="eyebrow">TRUNG TÂM HUẤN LUYỆN TRỰC TUYẾN</p>
         <h2 class="welcome-title">Chào mừng trở lại!</h2>
-        <p class="welcome-copy">Chọn đề thi, hoàn thành bài kiểm tra và theo dõi kết quả học tập của bạn.</p>
-        <p class="user-chip"><span class="online-dot"></span> Tài khoản: <strong id="userEmail"></strong></p>
+        <p class="welcome-copy">
+          Chọn đề thi, hoàn thành bài kiểm tra và theo dõi kết quả học tập của bạn.
+        </p>
+        <p class="user-chip">
+          <span class="online-dot"></span>
+          Tài khoản: <strong id="userEmail"></strong>
+        </p>
       </div>
-      <button class="secondary logout-button" id="logoutBtn">Đăng xuất</button>
+
+      <button class="secondary logout-button" id="logoutBtn">
+        Đăng xuất
+      </button>
     </div>
 
+    <!-- THỐNG KÊ -->
     <div class="metric-grid" aria-label="Tổng quan hệ thống">
       <article class="metric-card">
         <span class="metric-icon">▤</span>
-        <div><p>Đề thi hiện có</p><strong id="examCount">—</strong></div>
+        <div>
+          <p>Đề thi hiện có</p>
+          <strong id="examCount">—</strong>
+        </div>
       </article>
+
       <article class="metric-card">
         <span class="metric-icon gold-icon">◷</span>
-        <div><p>Thời gian làm bài</p><strong>Giới hạn</strong><small>Theo từng đề thi</small></div>
+        <div>
+          <p>Thời gian làm bài</p>
+          <strong>Giới hạn</strong>
+          <small>Theo từng đề thi</small>
+        </div>
       </article>
+
       <article class="metric-card">
         <span class="metric-icon">✓</span>
-        <div><p>Chấm điểm</p><strong>Tự động</strong><small>Lưu kết quả trên hệ thống</small></div>
+        <div>
+          <p>Chấm điểm</p>
+          <strong>Tự động</strong>
+          <small>Lưu kết quả trên hệ thống</small>
+        </div>
       </article>
     </div>
 
+    <!-- NÚT ĐIỂM DANH -->
+    <div class="attendance-entry">
+      <button type="button" id="openAttendanceBtn">
+        <i class="fa-solid fa-clipboard-check"></i>
+        Quản lý điểm danh
+      </button>
+    </div>
+
+    <!-- DANH SÁCH ĐỀ THI -->
     <div class="section-heading">
       <div>
         <p class="eyebrow">KHO KIỂM TRA</p>
         <h2>Danh sách đề thi</h2>
         <p class="muted">Tìm đề thi theo tên hoặc môn học.</p>
       </div>
+
       <div class="search-wrap">
         <span aria-hidden="true">⌕</span>
-        <input id="examSearch" type="search" placeholder="Tìm đề thi..." aria-label="Tìm đề thi">
+        <input
+          id="examSearch"
+          type="search"
+          placeholder="Tìm đề thi..."
+          aria-label="Tìm đề thi"
+        >
       </div>
     </div>
-    <div id="examList" class="exam-grid">Đang tải đề thi...</div>
-    <div class="dashboard-note"><span>✦</span><p><strong>Lưu ý:</strong> Hãy đọc kỹ câu hỏi, kiểm tra đáp án trước khi nộp bài. Khi hết giờ, hệ thống sẽ tự động gửi bài để chấm điểm.</p></div>
+
+    <div id="examList" class="exam-grid">
+      Đang tải đề thi...
+    </div>
+
+    <div class="dashboard-note">
+      <span>✦</span>
+      <p>
+        <strong>Lưu ý:</strong>
+        Hãy đọc kỹ câu hỏi, kiểm tra đáp án trước khi nộp bài.
+        Khi hết giờ, hệ thống sẽ tự động gửi bài để chấm điểm.
+      </p>
+    </div>
   </section>
 
+  <!-- QUẢN LÝ ĐIỂM DANH -->
+  <section id="attendancePanel" class="card hidden">
+    <div id="attendanceContent">
+      <p>Đang chuẩn bị giao diện điểm danh...</p>
+    </div>
+
+    <button type="button" id="backFromAttendanceBtn" class="secondary">
+      <i class="fa-solid fa-arrow-left"></i>
+      Quay lại trang chủ
+    </button>
+  </section>
+
+  <!-- KHU VỰC LÀM BÀI THI -->
   <section class="card hidden" id="quizPanel">
     <div class="quiz-heading">
-      <div><p class="eyebrow">BÀI KIỂM TRA TRỰC TUYẾN</p><h2 id="examTitle">Bài thi</h2><p id="examInfo"></p></div>
-      <p class="timer">◷ <span id="timer">--:--</span></p>
+      <div>
+        <p class="eyebrow">BÀI KIỂM TRA TRỰC TUYẾN</p>
+        <h2 id="examTitle">Bài thi</h2>
+        <p id="examInfo"></p>
+      </div>
+
+      <p class="timer">
+        ◷ <span id="timer">--:--</span>
+      </p>
     </div>
-    <div class="answer-progress"><div class="progress-label"><span>Tiến độ trả lời</span><strong id="answerProgressText">0/0 câu</strong></div><div class="progress-track"><span id="answerProgressBar"></span></div></div>
+
+    <div class="answer-progress">
+      <div class="progress-label">
+        <span>Tiến độ trả lời</span>
+        <strong id="answerProgressText">0/0 câu</strong>
+      </div>
+
+      <div class="progress-track">
+        <span id="answerProgressBar"></span>
+      </div>
+    </div>
+
     <form id="quizForm">
       <div id="questions"></div>
+
       <button type="submit" id="submitBtn">Nộp bài</button>
+
       <button type="button" class="secondary" id="cancelBtn">
         Quay lại danh sách đề
       </button>
     </form>
   </section>
 
-
+  <!-- KẾT QUẢ BÀI THI -->
   <section class="card hidden" id="resultPanel">
     <h2>Kết quả bài thi</h2>
     <p id="resultText"></p>
     <button id="backBtn">Về danh sách đề thi</button>
   </section>
 
+  <!-- THÔNG BÁO HỆ THỐNG -->
   <div class="card" id="status" role="status" aria-live="polite"></div>
 </main>
+
 
 <script>
 (() => {
@@ -103,7 +208,7 @@
   const db = window.supabase.createClient(
     SUPABASE_URL, SUPABASE_KEY
   );
-
+window.trainingDb = db;
   const $ = id => document.getElementById(id);
   let currentExam = null;
   let questions = [];
@@ -429,6 +534,11 @@
 </script>
 <script src="script.js"></script>
 <script src="dashboard.js"></script>
-</body>
-</html>
+<script src="soldiers.js"></script>
+<script src="attendance.js"></script>
+<script src="attendance-nav.js"></script>
+
+<body>
+<html>
+
 
