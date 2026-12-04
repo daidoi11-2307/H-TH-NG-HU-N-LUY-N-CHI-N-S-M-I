@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hệ thống huấn luyện chiến sĩ mới</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dashboard.css">
+  
+</head>
+<body>
+<header>
+  <h1>HỆ THỐNG HUẤN LUYỆN CHIẾN SĨ MỚI</h1>
+  <div>HỌC TẬP NGHIÊM TÚC · KIỂM TRA TRUNG THỰC · TIẾN BỘ MỖI NGÀY</div>
+</header>
+
+<main>
+  <section class="card" id="loginPanel">
+    <h2>Đăng nhập</h2>
+    <p>Sử dụng tài khoản Supabase Auth đã được cấp.</p>
+    <form id="loginForm">
+      <input id="email" type="email" placeholder="Địa chỉ email"
+        autocomplete="username" required>
+      <input id="password" type="password" placeholder="Mật khẩu"
+        autocomplete="current-password" required>
+      <button type="submit">Đăng nhập</button>
+    </form>
+  </section>
+
+  <section class="dashboard hidden" id="homePanel">
+    <div class="dashboard-top">
+      <div>
+        <p class="eyebrow">TRUNG TÂM HUẤN LUYỆN TRỰC TUYẾN</p>
+        <h2 class="welcome-title">Chào mừng trở lại!</h2>
+        <p class="welcome-copy">Chọn đề thi, hoàn thành bài kiểm tra và theo dõi kết quả học tập của bạn.</p>
+        <p class="user-chip"><span class="online-dot"></span> Tài khoản: <strong id="userEmail"></strong></p>
+      </div>
+      <button class="secondary logout-button" id="logoutBtn">Đăng xuất</button>
+    </div>
+
+    <div class="metric-grid" aria-label="Tổng quan hệ thống">
+      <article class="metric-card">
+        <span class="metric-icon">▤</span>
+        <div><p>Đề thi hiện có</p><strong id="examCount">—</strong></div>
+      </article>
+      <article class="metric-card">
+        <span class="metric-icon gold-icon">◷</span>
+        <div><p>Thời gian làm bài</p><strong>Giới hạn</strong><small>Theo từng đề thi</small></div>
+      </article>
+      <article class="metric-card">
+        <span class="metric-icon">✓</span>
+        <div><p>Chấm điểm</p><strong>Tự động</strong><small>Lưu kết quả trên hệ thống</small></div>
+      </article>
+    </div>
+
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">KHO KIỂM TRA</p>
+        <h2>Danh sách đề thi</h2>
+        <p class="muted">Tìm đề thi theo tên hoặc môn học.</p>
+      </div>
+      <div class="search-wrap">
+        <span aria-hidden="true">⌕</span>
+        <input id="examSearch" type="search" placeholder="Tìm đề thi..." aria-label="Tìm đề thi">
+      </div>
+    </div>
+    <div id="examList" class="exam-grid">Đang tải đề thi...</div>
+    <div class="dashboard-note"><span>✦</span><p><strong>Lưu ý:</strong> Hãy đọc kỹ câu hỏi, kiểm tra đáp án trước khi nộp bài. Khi hết giờ, hệ thống sẽ tự động gửi bài để chấm điểm.</p></div>
+  </section>
+
+  <section class="card hidden" id="quizPanel">
+    <div class="quiz-heading">
+      <div><p class="eyebrow">BÀI KIỂM TRA TRỰC TUYẾN</p><h2 id="examTitle">Bài thi</h2><p id="examInfo"></p></div>
+      <p class="timer">◷ <span id="timer">--:--</span></p>
+    </div>
+    <div class="answer-progress"><div class="progress-label"><span>Tiến độ trả lời</span><strong id="answerProgressText">0/0 câu</strong></div><div class="progress-track"><span id="answerProgressBar"></span></div></div>
+    <form id="quizForm">
+      <div id="questions"></div>
+      <button type="submit" id="submitBtn">Nộp bài</button>
+      <button type="button" class="secondary" id="cancelBtn">
+        Quay lại danh sách đề
+      </button>
+    </form>
+  </section>
+
+
+  <section class="card hidden" id="resultPanel">
+    <h2>Kết quả bài thi</h2>
+    <p id="resultText"></p>
+    <button id="backBtn">Về danh sách đề thi</button>
+  </section>
+
+  <div class="card" id="status" role="status" aria-live="polite"></div>
+</main>
+
+<script>
+(() => {
+  const SUPABASE_URL = "https://beyopehrjbcvjnidpama.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_gsITw3UqXP3IyjG2kd3anA_ITx9anIm";
+
+  const db = window.supabase.createClient(
+    SUPABASE_URL, SUPABASE_KEY
+  );
+
+  const $ = id => document.getElementById(id);
+  let currentExam = null;
+  let questions = [];
+  let deadline = 0;
+  let timerId = null;
+  let submitting = false;
+  let cachedExams = [];
+
+  function status(message) {
+    $("status").textContent = message || "";
+  }
+
+  function showPanel(id) {
+    ["loginPanel", "homePanel", "quizPanel", "resultPanel"]
+      .forEach(name => $(name).classList.toggle("hidden", name !== id));
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;",
+      '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+
+  async function loadSession() {
+    const { data, error } = await db.auth.getSession();
+    if (error) {
+      status(error.message);
+      return;
+    }
+
+    if (data.session) {
+      $("userEmail").textContent = data.session.user.email || "";
+      showPanel("homePanel");
+      await loadExams();
+    } else {
+      showPanel("loginPanel");
+    }
+  }
+
+  $("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    status("Đang đăng nhập...");
+
+    const { error } = await db.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value
+    });
+
+    if (error) {
+      status("Đăng nhập chưa thành công: " + error.message);
+      return;
+    }
+
+    $("password").value = "";
+    status("");
+    await loadSession();
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    await db.auth.signOut();
+    clearTimer();
+    currentExam = null;
+    questions = [];
+    status("Bạn đã đăng xuất.");
+    showPanel("loginPanel");
+  });
+
+  async function loadExams() {
+    status("Đang tải danh sách đề thi...");
+
+    const { data, error } = await db
+      .from("exam_sets")
+      .select("id, title, subject, duration_minutes, pass_score")
+      .order("id");
+
+    if (error) {
+      status("Không tải được đề thi: " + error.message);
+      $("examList").textContent = "Không tải được đề thi.";
+      return;
+    }
+
+    cachedExams = data || [];
+    $("examCount").textContent = String(cachedExams.length);
+    renderExamCards();
+    status("");
+  }
+
+  function renderExamCards() {
+    const list = $("examList");
+    if (!list) return;
+    list.replaceChildren();
+
+    const term = ($("examSearch")?.value || "").trim().toLocaleLowerCase("vi");
+    const filtered = cachedExams.filter(exam =>
+      [exam.title, exam.subject].some(value =>
+        String(value || "").toLocaleLowerCase("vi").includes(term)
+      )
+    );
+
+    if (!cachedExams.length) {
+      list.textContent = "Chưa có đề thi được mở. Vui lòng liên hệ cán bộ phụ trách.";
+      list.classList.add("empty-state");
+      return;
+    }
+    list.classList.remove("empty-state");
+
+    if (!filtered.length) {
+      list.textContent = "Không tìm thấy đề thi phù hợp. Hãy thử từ khóa khác.";
+      list.classList.add("empty-state");
+      return;
+    }
+
+    filtered.forEach((exam, index) => {
+      const card = document.createElement("article");
+      card.className = "exam";
+      const icon = document.createElement("div");
+      icon.className = "exam-mark";
+      icon.textContent = "✦";
+      const tag = document.createElement("span");
+      tag.className = "exam-tag";
+      tag.textContent = exam.subject || "HUẤN LUYỆN";
+      const title = document.createElement("h3");
+      title.textContent = exam.title || "Đề thi chưa đặt tên";
+      const info = document.createElement("div");
+      info.className = "exam-meta";
+      info.textContent = "◷  " + (Number(exam.duration_minutes) || 15) + " phút";
+      const btn = document.createElement("button");
+      btn.className = "exam-start";
+      btn.textContent = "Bắt đầu làm bài";
+      btn.setAttribute("aria-label", "Bắt đầu làm bài: " + (exam.title || "đề thi"));
+      btn.addEventListener("click", () => startExam(exam));
+      card.append(icon, tag, title, info, btn);
+      list.append(card);
+    });
+  }
+
+  $("examSearch")?.addEventListener("input", renderExamCards);
+
+  async function startExam(exam) {
+    status("Đang tải câu hỏi...");
+    const { data, error } = await db
+      .from("exam_questions")
+      .select("id, question_text, options")
+      .eq("exam_set_id", exam.id)
+      .order("id");
+
+    if (error) {
+      status("Không tải được câu hỏi: " + error.message);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      status("Đề thi này chưa có câu hỏi.");
+      return;
+    }
+
+    currentExam = exam;
+    questions = data;
+    submitting = false;
+
+    $("examTitle").textContent = exam.title;
+    $("examInfo").textContent = data.length + " câu hỏi";
+    $("questions").replaceChildren();
+    updateAnswerProgress();
+
+    data.forEach((q, index) => {
+      const block = document.createElement("div");
+      block.className = "question";
+
+      const heading = document.createElement("h3");
+      heading.textContent = (index + 1) + ". " + q.question_text;
+      block.append(heading);
+
+      let options = q.options;
+      if (typeof options === "string") {
+        try { options = JSON.parse(options); }
+        catch { options = []; }
+      }
+
+      if (!Array.isArray(options)) options = [];
+
+      options.forEach((option, optionIndex) => {
+        const label = document.createElement("label");
+        label.className = "option";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "question_" + q.id;
+        radio.value = String(optionIndex);
+
+        label.append(radio, document.createTextNode(String(option)));
+        radio.addEventListener("change", updateAnswerProgress);
+        block.append(label);
+      });
+
+      $("questions").append(block);
+    });
+
+    showPanel("quizPanel");
+    status("");
+    startTimer((Number(exam.duration_minutes) || 15) * 60);
+  }
+
+  function updateAnswerProgress() {
+    const total = questions.length;
+    const answered = questions.reduce((count, q) =>
+      count + (document.querySelector('input[name="question_' + q.id + '"]:checked') ? 1 : 0), 0);
+    const text = $("answerProgressText");
+    const bar = $("answerProgressBar");
+    if (text) text.textContent = answered + "/" + total + " câu";
+    if (bar) bar.style.width = (total ? answered / total * 100 : 0) + "%";
+  }
+
+  function startTimer(seconds) {
+    clearTimer();
+    deadline = Date.now() + seconds * 1000;
+    updateTimer();
+
+    timerId = setInterval(() => {
+      updateTimer();
+      if (Date.now() >= deadline) submitExam();
+    }, 500);
+  }
+
+  function updateTimer() {
+    const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    $("timer").textContent =
+      String(Math.floor(seconds / 60)).padStart(2, "0") + ":" +
+      String(seconds % 60).padStart(2, "0");
+  }
+
+  function clearTimer() {
+    if (timerId !== null) clearInterval(timerId);
+    timerId = null;
+  }
+
+  async function submitExam() {
+    if (!currentExam || submitting) return;
+
+    submitting = true;
+    clearTimer();
+    $("submitBtn").disabled = true;
+    status("Đang chấm điểm và lưu kết quả...");
+
+    const answers = {};
+    questions.forEach(q => {
+      const selected = document.querySelector(
+        'input[name="question_' + q.id + '"]:checked'
+      );
+      if (selected) answers[q.id] = Number(selected.value);
+    });
+
+    const { data, error } = await db.rpc("submit_exam", {
+      p_exam_set_id: currentExam.id,
+      p_answers: answers
+    });
+
+    $("submitBtn").disabled = false;
+
+    if (error) {
+      submitting = false;
+      status(
+        "Chưa lưu được kết quả: " + error.message +
+        "\nBạn có thể thử nộp lại khi đã kiểm tra kết nối."
+      );
+      return;
+    }
+
+    const result = Array.isArray(data) ? data[0] : data;
+    if (!result) {
+      submitting = false;
+      status("Máy chủ chưa trả về kết quả. Hãy kiểm tra lại.");
+      return;
+    }
+
+    const score = Number(result.score) || 0;
+    const passScore = Number(currentExam.pass_score);
+    const hasPassScore = Number.isFinite(passScore) && currentExam.pass_score !== null;
+    const passed = hasPassScore ? score >= passScore : null;
+    $("resultText").replaceChildren();
+    const scoreValue = document.createElement("div");
+    scoreValue.className = "result-score";
+    scoreValue.textContent = score + "/100";
+    const detail = document.createElement("p");
+    detail.className = "result-detail";
+    detail.textContent = "Số câu đúng: " + result.correct_count + "/" + result.total_questions;
+    const badge = document.createElement("span");
+    badge.className = "result-badge " + (passed === null ? "neutral" : passed ? "passed" : "failed");
+    badge.textContent = passed === null ? "ĐÃ HOÀN THÀNH" : passed ? "ĐẠT YÊU CẦU" : "CHƯA ĐẠT";
+    $("resultText").append(scoreValue, detail, badge);
+
+    showPanel("resultPanel");
+    status("Kết quả đã được lưu.");
+  }
+
+  $("quizForm").addEventListener("submit", event => {
+    event.preventDefault();
+    submitExam();
+  });
+
+  function returnToExams() {
+    clearTimer();
+    currentExam = null;
+    questions = [];
+    submitting = false;
+    showPanel("homePanel");
+    loadExams();
+  }
+
+  $("cancelBtn").addEventListener("click", returnToExams);
+  $("backBtn").addEventListener("click", returnToExams);
+
+  db.auth.onAuthStateChange((_event, session) => {
+    if (!session) {
+      clearTimer();
+      showPanel("loginPanel");
+    }
+  });
+
+  loadSession();
+})();
+</script>
+<script src="script.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
+

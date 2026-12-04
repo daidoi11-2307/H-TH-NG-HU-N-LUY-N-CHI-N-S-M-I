@@ -1,0 +1,574 @@
+
+/* BBB11 - BẢNG ĐIỀU KHIỂN HUẤN LUYỆN */
+.training-dashboard {
+  --military-950: #10291e;
+  --military-900: #183b2b;
+  --military-800: #24543a;
+  --military-700: #34704a;
+  --military-100: #e8f1e9;
+  --military-gold: #e5c66a;
+  --military-text: #1d2b22;
+  --military-muted: #68776d;
+
+  color: var(--military-text);
+  background: #f3f6f2;
+  padding: 24px;
+  border-radius: 18px;
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+  box-sizing: border-box;
+}
+
+.training-dashboard *,
+.training-dashboard *::before,
+.training-dashboard *::after {
+  box-sizing: border-box;
+}
+
+.training-dashboard .td-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 30px;
+  border-radius: 20px;
+  background: linear-gradient(125deg, #10291e, #24543a);
+  color: #fff;
+  box-shadow: 0 12px 30px #10291e20;
+}
+
+.training-dashboard .td-eyebrow {
+  margin: 0 0 8px;
+  color: var(--military-gold);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.training-dashboard .td-hero h1 {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: clamp(23px, 3vw, 34px);
+  line-height: 1.3;
+}
+
+.training-dashboard .td-hero p {
+  margin: 0;
+  color: #dce8df;
+  font-size: 14px;
+}
+
+.training-dashboard .td-section-title {
+  margin: 26px 0 14px;
+  color: var(--military-950);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.training-dashboard .td-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.training-dashboard .td-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e2e9e3;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 15px #10291e08;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.training-dashboard .td-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px #10291e12;
+}
+
+.training-dashboard .td-card-label {
+  margin: 0;
+  color: var(--military-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.training-dashboard .td-card-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: var(--military-100);
+  color: var(--military-800);
+  font-size: 20px;
+}
+
+.training-dashboard .td-card-value {
+  margin: 8px 0 4px;
+  color: var(--military-950);
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.training-dashboard .td-card-note {
+  margin: 0;
+  color: var(--military-muted);
+  font-size: 12px;
+}
+
+.training-dashboard .td-panel {
+  min-width: 0;
+  margin-top: 20px;
+  padding: 22px;
+  border: 1px solid #e2e9e3;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.training-dashboard .td-panel h2 {
+  margin: 0 0 6px;
+  color: var(--military-950);
+  font-size: 17px;
+}
+
+.training-dashboard .td-panel-description {
+  margin: 0 0 18px;
+  color: var(--military-muted);
+  font-size: 13px;
+}
+
+.training-dashboard .td-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.training-dashboard .td-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #e2e9e3;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--military-900);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+
+.training-dashboard .td-action:hover {
+  background: #f0f6ef;
+  border-color: var(--military-700);
+}
+
+.training-dashboard .td-action-icon {
+  color: #987719;
+  font-size: 20px;
+}
+
+.training-dashboard .td-notice {
+  padding: 16px;
+  border-left: 4px solid var(--military-gold);
+  border-radius: 8px;
+  background: #fbf8ed;
+  color: #55471d;
+  font-size: 13px;
+}
+
+.training-dashboard .td-footer {
+  padding: 20px 8px 4px;
+  color: var(--military-muted);
+  font-size: 11px;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 900px) {
+  .training-dashboard .td-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .training-dashboard .td-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .training-dashboard {
+    padding: 12px;
+  }
+
+  .training-dashboard .td-hero {
+    padding: 22px 18px;
+  }
+
+  .training-dashboard .td-card {
+    padding: 14px;
+  }
+
+  .training-dashboard .td-panel {
+    padding: 15px;
+  }
+
+  .training-dashboard .td-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .training-dashboard .td-card,
+  .training-dashboard .td-action {
+    transition: none;
+  }
+}
+
+/* ==========================================
+   DASHBOARD HUẤN LUYỆN CHIẾN SĨ MỚI
+   Màu xanh quân đội - vàng
+========================================== */
+
+.training-control-center {
+  --tc-green: #173d2b;
+  --tc-green-light: #24563b;
+  --tc-gold: #e5bd52;
+  --tc-text: #24352b;
+  --tc-muted: #718075;
+  --tc-border: #e0e8df;
+
+  margin: 28px 0;
+  padding: 26px;
+  border: 1px solid var(--tc-border);
+  border-radius: 22px;
+  background: #ffffff;
+  color: var(--tc-text);
+  box-shadow: 0 12px 35px rgba(20, 50, 32, 0.07);
+}
+
+.training-control-center *,
+.training-control-center *::before,
+.training-control-center *::after {
+  box-sizing: border-box;
+}
+
+.tc-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.tc-eyebrow {
+  margin: 0 0 7px;
+  color: #7a6524;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.tc-heading h2,
+.tc-section-title h3 {
+  margin: 0;
+  color: var(--tc-green);
+  line-height: 1.35;
+}
+
+.tc-heading h2 {
+  font-size: clamp(21px, 3vw, 29px);
+}
+
+.tc-subtitle {
+  margin: 8px 0 0;
+  color: var(--tc-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.tc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 9px 12px;
+  border: 1px solid #d6e9da;
+  border-radius: 999px;
+  background: #f1f8f1;
+  color: #27613a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tc-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #299653;
+  box-shadow: 0 0 0 4px rgba(41, 150, 83, 0.12);
+}
+
+.tc-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.tc-overview-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  min-width: 0;
+  padding: 19px 16px;
+  border: 1px solid var(--tc-border);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #ffffff, #f7faf6);
+}
+
+.tc-icon {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: #e6f0e7;
+  color: var(--tc-green);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.tc-icon-gold {
+  background: #fff4d6;
+  color: #94701a;
+}
+
+.tc-overview-card > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.tc-overview-card span {
+  color: var(--tc-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.tc-overview-card strong {
+  overflow-wrap: anywhere;
+  color: var(--tc-green);
+  font-size: 23px;
+  line-height: 1.3;
+}
+
+.tc-overview-card .tc-account-value {
+  font-size: 17px;
+}
+
+.tc-overview-card small {
+  color: var(--tc-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.tc-section-title {
+  margin-bottom: 15px;
+}
+
+.tc-section-title h3 {
+  font-size: 19px;
+}
+
+.tc-action-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.tc-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 17px 14px;
+  border: 1px solid var(--tc-border);
+  border-radius: 15px;
+  background: #ffffff;
+  color: var(--tc-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.tc-action:hover {
+  transform: translateY(-3px);
+  border-color: #9db8a2;
+  background: #f6faf5;
+  box-shadow: 0 8px 20px rgba(23, 61, 43, 0.08);
+}
+
+.tc-action:focus-visible {
+  outline: 3px solid #d8b84c;
+  outline-offset: 3px;
+}
+
+.tc-action-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--tc-green);
+  color: #ffffff;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.tc-action > span:nth-child(2) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.tc-action strong {
+  color: var(--tc-green);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tc-action small {
+  color: var(--tc-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.tc-arrow {
+  color: #9a7b22;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.tc-guide {
+  margin-top: 20px;
+  padding: 21px;
+  border: 1px solid #e7d8a7;
+  border-radius: 15px;
+  background: #fffbef;
+  color: #394337;
+  line-height: 1.8;
+}
+
+.tc-guide[hidden] {
+  display: none;
+}
+
+.tc-guide h3 {
+  margin: 0 0 12px;
+  color: var(--tc-green);
+  font-size: 18px;
+}
+
+.tc-guide ol {
+  padding-left: 22px;
+}
+
+.tc-guide li {
+  margin-bottom: 6px;
+}
+
+.tc-guide p {
+  margin-bottom: 0;
+  font-size: 13px;
+}
+
+.tc-footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 25px;
+  padding-top: 19px;
+  border-top: 1px solid var(--tc-border);
+  color: var(--tc-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  line-height: 1.8;
+}
+
+.tc-footer span {
+  color: #b18a22;
+  font-size: 20px;
+}
+
+@media (max-width: 850px) {
+  .tc-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .tc-action-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tc-overview-card {
+    align-items: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .training-control-center {
+    margin: 20px 0;
+    padding: 17px;
+    border-radius: 17px;
+  }
+
+  .tc-heading {
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .tc-heading h2 {
+    font-size: 22px;
+  }
+
+  .tc-status {
+    font-size: 11px;
+  }
+
+  .tc-overview-card {
+    padding: 15px;
+  }
+
+  .tc-action {
+    padding: 14px 12px;
+  }
+
+  .tc-footer {
+    align-items: flex-start;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-action {
+    transition: none;
+  }
+
+  .tc-action:hover {
+    transform: none;
+  }
+}
